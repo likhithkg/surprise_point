@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Funny Location Detector</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding-top: 50px;
+            background-color: #f7f7f7;
+        }
+        .box {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+            display: inline-block;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h1>Location Detector 😏</h1>
+        <p>Click the button and let’s see where you are...</p>
+        <button onclick="getLocation()">Find Me!</button>
+        <p id="output"></p>
+    </div>
+
+    <script>
+        function getLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(showPosition, showError);
+            } else {
+                document.getElementById("output").innerHTML = "Geolocation not supported.";
+            }
+        }
+
+        function showPosition(position) {
+            let lat = position.coords.latitude;
+            let lon = position.coords.longitude;
+
+            // Replace with your free API key from https://opencagedata.com/api
+            let apiKey = "c64547a5a13b4d74bcb72ecd67aa0bfb";
+            let url = https://api.opencagedata.com/geocode/v1/json?q=${lat}+${lon}&key=${apiKey};
+
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    let city = data.results[0].components.city || data.results[0].components.town || "your area";
+                    let message = getFunnyMessage(city);
+                    document.getElementById("output").innerHTML = message;
+                })
+                .catch(() => {
+                    document.getElementById("output").innerHTML = "Could not get location name.";
+                });
+        }
+
+        function getFunnyMessage(city) {
+            let jokes = {
+                "Mumbai": "We see you're in Mumbai… hope the vada pav is good! 😋",
+                "Delhi": "In Delhi? Beware of the chaat overload! 🌶",
+                "Bengaluru": "In Bengaluru… traffic is your new best friend 🚗🚗🚗",
+                "Chennai": "Chennai heat is cooking you more than your food! 🔥"
+            };
+            return jokes[city] || Aha! Found you in ${city}… 👀;
+        }
+
+        function showError(error) {
+            switch(error.code) {
+                case error.PERMISSION_DENIED:
+                    document.getElementById("output").innerHTML = "Permission denied. Can't find you 😢";
+                    break;
+                case error.POSITION_UNAVAILABLE:
+                    document.getElementById("output").innerHTML = "Location unavailable.";
+                    break;
+                case error.TIMEOUT:
+                    document.getElementById("output").innerHTML = "Request timed out.";
+                    break;
+                default:
+                    document.getElementById("output").innerHTML = "An unknown error occurred.";
+                    break;
+            }
+        }
+    </script>
+</body>
+</html>
